@@ -53,4 +53,23 @@ router.post('/', async (req, res) => {
     .json(toLink(row));
 });
 
+
+router.get('/', async (req, res) => {
+  const rows = await db.any(
+    'SELECT * FROM links ORDER BY created_at DESC, id DESC',
+  );
+  res.json(rows.map(toLink));
+});
+
+router.get('/:code', async (req, res) => {
+  const row = await db.oneOrNone(
+    'SELECT * FROM links WHERE code = $1',
+    [req.params.code],
+  );
+  if (!row) {
+    return sendError(res, 404, 'LINK_NOT_FOUND', 'Link not found');
+  }
+  return res.json(toLink(row));
+});
+
 module.exports = router;
