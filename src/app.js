@@ -6,6 +6,7 @@ const YAML = require('yaml');
 const db = require('./db');
 const { sendError } = require('./helpers');
 const linksRouter = require('./routes/links');
+const redirectRouter = require('./routes/redirect');
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.get('/health', async (req, res) => {
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 app.use('/api/links', linksRouter);
+app.use('/', redirectRouter);
 
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
