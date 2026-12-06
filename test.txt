@@ -1,0 +1,100 @@
+# POST /api/links - 201 Created
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.com/very/long/path",
+  "alias": "my-link"
+}'
+
+# POST /api/links - 409 Conflict (alias already used)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.com/very/long/path",
+  "alias": "my-link"
+}'
+
+# POST /api/links - 400 Bad Request (invalid url)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "abc"
+}'
+
+# GET /api/links - 200 OK
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+# GET /api/links/{code} - 200 OK
+curl -X 'GET' \
+  'http://localhost:8080/api/links/my-link' \
+  -H 'accept: */*'
+
+# GET /api/links/{code} - 404 Not Found
+curl -X 'GET' \
+  'http://localhost:8080/api/links/nonexistent' \
+  -H 'accept: */*'
+
+# PUT /api/links/{code} - 200 OK
+curl -X 'PUT' \
+  'http://localhost:8080/api/links/my-link' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.com/new/path"
+}'
+
+# PUT /api/links/{code} - 400 Bad Request (invalid url)
+curl -X 'PUT' \
+  'http://localhost:8080/api/links/my-link' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "abc"
+}'
+
+# PUT /api/links/{code} - 404 Not Found
+curl -X 'PUT' \
+  'http://localhost:8080/api/links/nonexistent' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.com/new/path"
+}'
+
+# DELETE /api/links/{code} - 204 No Content
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/temp-link' \
+  -H 'accept: */*'
+
+# DELETE /api/links/{code} - 404 Not Found (already deleted)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/temp-link' \
+  -H 'accept: */*'
+
+# GET /{code} - 302 Found (redirect)
+curl -i -X 'GET' \
+  'http://localhost:8080/my-link' \
+  -H 'accept: */*'
+
+# GET /{code} - 404 Not Found
+curl -X 'GET' \
+  'http://localhost:8080/nonexistent' \
+  -H 'accept: */*'
+
+# GET /health - 200 OK
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+
+# GET /health - 503 Service Unavailable (database stopped: docker compose stop db)
+curl -i -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
