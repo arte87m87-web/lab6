@@ -72,4 +72,23 @@ router.get('/:code', async (req, res) => {
   return res.json(toLink(row));
 });
 
+
+router.put('/:code', async (req, res) => {
+  const { url } = req.body || {};
+
+  if (!isValidUrl(url)) {
+    return sendError(res, 400, 'INVALID_URL',
+      'Field "url" must be a valid http or https address up to 2048 characters');
+  }
+
+  const row = await db.oneOrNone(
+    'UPDATE links SET original_url = $1 WHERE code = $2 RETURNING *',
+    [url, req.params.code],
+  );
+  if (!row) {
+    return sendError(res, 404, 'LINK_NOT_FOUND', 'Link not found');
+  }
+  return res.json(toLink(row));
+});
+
 module.exports = router;
