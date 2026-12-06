@@ -91,4 +91,29 @@ router.put('/:code', async (req, res) => {
   return res.json(toLink(row));
 });
 
+
+router.delete('/:code', async (req, res) => {
+  const row = await db.oneOrNone(
+    'DELETE FROM links WHERE code = $1 RETURNING id',
+    [req.params.code],
+  );
+  if (!row) {
+    return sendError(res, 404, 'LINK_NOT_FOUND', 'Link not found');
+  }
+  return res.status(204).end();
+});
+
+module.exports = router;
+
+router.delete('/:code', async (req, res) => {
+  const row = await db.oneOrNone(
+    'DELETE FROM links WHERE code = $1 RETURNING id',
+    [req.params.code],
+  );
+  if (!row) {
+    return sendError(res, 404, 'LINK_NOT_FOUND', 'Link not found');
+  }
+  return res.status(204).end();
+});
+
 module.exports = router;
