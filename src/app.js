@@ -4,6 +4,8 @@ const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const YAML = require('yaml');
 const db = require('./db');
+const { sendError } = require('./helpers');
+const linksRouter = require('./routes/links');
 
 const app = express();
 
@@ -22,5 +24,14 @@ app.get('/health', async (req, res) => {
 });
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
+app.use('/api/links', linksRouter);
+
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return sendError(res, 400, 'INVALID_JSON', 'Request body is not valid JSON');
+  }
+  console.error(err);
+  return sendError(res, 500, 'INTERNAL_ERROR', 'Internal server error');
+});
 
 module.exports = app;
